@@ -38,9 +38,9 @@ export const PROCESSOR_PRICES: Record<string, ProcessorPrice> = {
   },
   'TB60': {
     pixelCapacity: '2.3M',
-    endUser: 51000,
-    si: 48400,
-    reseller: 46000,
+    endUser: 57330,
+    si: 54600,
+    reseller: 52000,
   },
   'VX400': {
     pixelCapacity: '2.6M',
