@@ -181,9 +181,9 @@ function getProcessorPrice(processorName, userType = 'End User') {
         channel: 31500
       },
       'TB60': {
-        endUser: 51000,
-        reseller: 43350,
-        channel: 45900
+        endUser: 57330,
+        reseller: 52000,
+        channel: 54600
       },
       'VX1': {
         endUser: 35000,
