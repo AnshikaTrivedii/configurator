@@ -434,7 +434,9 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
     if (!hasValues) return undefined;
     return {
       enabled: true as const,
-      structurePrice: isCrystalSeries(selectedProduct) ? null : customStructurePrice,
+      structurePrice: (isCrystalSeries(selectedProduct) || omitsStructureAndInstallation(selectedProduct))
+        ? null
+        : customStructurePrice,
       installationPrice: customInstallationPrice
     };
   };
@@ -1856,7 +1858,13 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                               onChange={(e) => {
                                 const value = e.target.value === '' ? null : parseFloat(e.target.value);
                                 const newValue = value !== null && !isNaN(value) ? value : null;
-                                updateCustomPricing(true, customStructurePrice, newValue);
+                                updateCustomPricing(
+                                  true,
+                                  (isCrystalSeries(selectedProduct) || omitsStructureAndInstallation(selectedProduct))
+                                    ? null
+                                    : customStructurePrice,
+                                  newValue
+                                );
                               }}
                               disabled={isSubmitting}
                             />

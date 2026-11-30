@@ -532,9 +532,7 @@ export const generateConfigurationHtml = (
     structureBasePrice = screenAreaSqFt * 2500;
   }
 
-  if (manualInstallationOnly && !(effectiveCustomPricing?.enabled && effectiveCustomPricing.installationPrice !== null) && exactPricingBreakdown?.installationCost === undefined && exactPricingBreakdown?.installationTotal == null) {
-    installationBasePrice = 0;
-  } else if (manualStructureAndInstallation) {
+  if (manualStructureAndInstallation) {
     if (exactPricingBreakdown?.installationCost !== undefined && exactPricingBreakdown.installationCost !== null) {
       installationBasePrice = exactPricingBreakdown.installationCost;
     } else if (effectiveCustomPricing?.enabled && effectiveCustomPricing.installationPrice !== null && effectiveCustomPricing.installationPrice !== undefined) {
@@ -1319,8 +1317,15 @@ export const generateConfigurationHtml = (
                         <h4 style="margin: 0 0 4px 0; color: #333; font-size: 12px; font-weight: bold; border-bottom: 1px solid rgba(233, 236, 239, 0.8); padding-bottom: 3px;">INSTALLATION COST</h4>
                         <div style="flex: 1; display: flex; flex-direction: column;">
                             <div class="quotation-row">
-                                <span class="quotation-label">Installation Price:</span>
-                                <span class="quotation-value" style="font-weight: 700;">₹${formatIndianNumber(totalInstallation)}</span>
+                                <span class="quotation-label">Area:</span>
+                                <span class="quotation-value">${screenAreaSqFt.toFixed(2)} Ft²</span>
+                            </div>
+                            <div class="quotation-row">
+                                <span class="quotation-label">Base Cost:</span>
+                                <span class="quotation-value" style="font-weight: 700;">${(effectiveCustomPricing?.enabled && installationBasePrice === 0)
+      ? "In Client Scope"
+      : "₹" + formatIndianNumber(totalInstallation)
+    }</span>
                             </div>
                             <div class="quotation-row">
                                 <span class="quotation-label">GST</span>

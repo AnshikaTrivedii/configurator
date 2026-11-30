@@ -14,7 +14,7 @@ import { normalizeOrderQuantity } from './orderQuantity';
 import { QuotationAddon, sanitizeQuotationAddons, sumQuotationAddons, addQuotationAddonsToTotal } from './quotationAddons';
 import { billableAreaSqFt } from './displayMeasurements';
 import { isCompetitiveUserType } from './userTypes';
-import { allowsManualInstallationPrice, allowsManualStructurePrice } from './productSeries';
+import { allowsManualInstallationPrice } from './productSeries';
 
 export interface PricingCalculationResult {
 
@@ -432,11 +432,9 @@ export function calculateCentralizedPricing(
     // Rental quotations are product + processor. Structure and installation are
     // omitted here so the cart, save payload, and multi-product quotation match
     // the one-product rental total. Custom structure/installation prices do not apply.
-    // Module/Grid P1.8 and P2.5 do not use the per-ft² structure/installation rates.
-    // Normal pricing includes only the amounts the salesperson entered.
-    // Low Cost Model Price ignores structure, including a previously entered amount.
+    // Module/Grid P1.8 and P2.5 never include structure. Installation defaults to
+    // ₹500/ft² and can still be overridden with a custom installation price.
     const manualInstallationOnly = allowsManualInstallationPrice(product, userType);
-    const manualStructureAndInstallation = allowsManualStructurePrice(product, userType);
     if (
       isDigitalStandeeProduct(product) ||
       isFixedProduct(product) ||
@@ -446,16 +444,6 @@ export function calculateCentralizedPricing(
       installationBasePrice = 0;
     } else if (manualInstallationOnly) {
       structureBasePrice = 0;
-      if (!(customPricing?.enabled && customPricing.installationPrice !== null)) {
-        installationBasePrice = 0;
-      }
-    } else if (manualStructureAndInstallation) {
-      if (!(customPricing?.enabled && customPricing.structurePrice !== null)) {
-        structureBasePrice = 0;
-      }
-      if (!(customPricing?.enabled && customPricing.installationPrice !== null)) {
-        installationBasePrice = 0;
-      }
     }
 
     const structureGST = 0;
