@@ -171,7 +171,7 @@ const buildProductBox = (item: PdfQuotationLineItem, index: number): string => {
       ` : ''}
 
       ${showStructureInstall ? `
-        ${sectionTitle('STRUCTURE & INSTALLATION')}
+        ${sectionTitle(showStructure ? 'STRUCTURE & INSTALLATION' : 'INSTALLATION')}
         ${showStructure ? row('Structure Cost:', `₹${formatIndianNumber(structureTotal)}`) : ''}
         ${row('Installation Cost:', `₹${formatIndianNumber(installationTotal)}`)}
         ${row('Area:', `${area.toFixed(2)} Ft²`)}

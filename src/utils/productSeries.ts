@@ -1,5 +1,4 @@
 import type { Product } from '../types';
-import { isCompetitiveUserType } from './userTypes';
 
 /** Crystal products (Transparent Series) use module size/resolution terminology. */
 export function isCrystalSeries(
@@ -17,8 +16,8 @@ const MODULE_GRID_WITHOUT_STRUCTURE_INSTALLATION = new Set([
 ]);
 
 /**
- * Module/Grid SMD P1.8 and P2.5 do not use catalog structure or installation rates.
- * The selected pricing mode decides which of those charges the salesperson can enter.
+ * Module/Grid SMD P1.8 and P2.5 never include structure.
+ * Installation defaults to ₹500/ft² and may be overridden with a custom amount.
  */
 export function omitsStructureAndInstallation(
   product: { id?: string; name?: string } | null | undefined
@@ -32,25 +31,25 @@ export function omitsStructureAndInstallation(
 }
 
 /**
- * Normal pricing (End User, Reseller, SI/Channel Partner) for these two pitches:
- * both structure and installation are entered manually.
+ * Structure is never entered for Module/Grid P1.8 and P2.5.
+ * Kept for call-site compatibility; always returns false.
  */
 export function allowsManualStructurePrice(
-  product: { id?: string; name?: string } | null | undefined,
-  userType?: string | null
+  _product?: { id?: string; name?: string } | null,
+  _userType?: string | null
 ): boolean {
-  return omitsStructureAndInstallation(product) && !isCompetitiveUserType(userType);
+  return false;
 }
 
 /**
- * Low Cost Model Price for these two pitches: structure stays zero and only
- * installation can be entered. This does not depend on a previous customer type.
+ * Module/Grid P1.8 and P2.5: quotations are installation-only (no structure).
+ * Default installation is ₹500/ft²; the form can override that amount.
  */
 export function allowsManualInstallationPrice(
   product: { id?: string; name?: string } | null | undefined,
-  userType?: string | null
+  _userType?: string | null
 ): boolean {
-  return omitsStructureAndInstallation(product) && isCompetitiveUserType(userType);
+  return omitsStructureAndInstallation(product);
 }
 
 const SHORT_LED_WARRANTY_PRODUCT_IDS = new Set([

@@ -603,7 +603,13 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
                     onChange={(e) => {
                       const value = e.target.value === '' ? null : parseFloat(e.target.value);
                       const newValue = value !== null && !isNaN(value) ? value : null;
-                      updateCustomPricing(true, customStructurePrice, newValue);
+                        updateCustomPricing(
+                          true,
+                          (isCrystalSeries(selectedProduct) || omitsStructureAndInstallation(selectedProduct))
+                            ? null
+                            : customStructurePrice,
+                          newValue
+                        );
                     }}
                     disabled={isSubmitting}
                   />

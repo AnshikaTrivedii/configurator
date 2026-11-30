@@ -59,16 +59,27 @@ assert(
 for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
   const gridProduct = products.find(item => item.id === productId);
   if (!gridProduct) throw new Error(`Missing ${productId}`);
-  for (const userType of ['endUser', 'reseller', 'siChannel']) {
+  const defaultGrid = {
+    columns: 2,
+    rows: 2,
+    totalWidth: gridProduct.cabinetDimensions.width * 2,
+    totalHeight: gridProduct.cabinetDimensions.height * 2
+  };
+  const defaultInstallation = Math.round(billableAreaSqFt(defaultGrid.totalWidth, defaultGrid.totalHeight) * 500 * 100) / 100;
+  for (const userType of ['endUser', 'reseller', 'siChannel', 'competitive', 'Low Cost Model Price']) {
     const gridQuote = calculateCentralizedPricing(
       gridProduct,
-      { columns: 2, rows: 2, totalWidth: gridProduct.cabinetDimensions.width * 2, totalHeight: gridProduct.cabinetDimensions.height * 2 },
+      defaultGrid,
       'TB40',
       userType,
-      { width: gridProduct.cabinetDimensions.width * 2, height: gridProduct.cabinetDimensions.height * 2, unit: 'mm' }
+      { width: defaultGrid.totalWidth, height: defaultGrid.totalHeight, unit: 'mm' }
     );
-    assert(`${productId} ${userType} without entered prices stays at zero`, gridQuote.isAvailable && gridQuote.structureTotal === 0 && gridQuote.installationTotal === 0);
-    assert(`${productId} ${userType} blank total excludes structure and installation`, gridQuote.grandTotal === Math.round(gridQuote.productTotal + gridQuote.processorTotal));
+    assert(`${productId} ${userType} keeps structure at zero by default`, gridQuote.isAvailable && gridQuote.structureTotal === 0);
+    assert(`${productId} ${userType} defaults installation to ₹500/ft²`, gridQuote.installationTotal === defaultInstallation);
+    assert(
+      `${productId} ${userType} blank total includes default installation`,
+      gridQuote.grandTotal === Math.round(gridQuote.productTotal + gridQuote.processorTotal + defaultInstallation)
+    );
   }
 }
 const gridP4 = products.find(item => item.id === 'orion-module-grid-p4');
@@ -118,10 +129,11 @@ for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
   const entered = { enabled: true, structurePrice: 10000, installationPrice: 12000 };
   for (const userType of ['endUser', 'End User', 'reseller', 'Reseller', 'siChannel', 'SI/Channel Partner', 'Channel']) {
     const normal = calculateCentralizedPricing(gridProduct, grid, 'TB40', userType, config, entered);
-    assert(`${productId} ${userType} enables structure and installation once`, normal.structureTotal === 10000 && normal.installationTotal === 12000);
+    assert(`${productId} ${userType} keeps structure at zero`, normal.structureTotal === 0 && normal.structureCost === 0);
+    assert(`${productId} ${userType} includes entered installation once`, normal.installationTotal === 12000);
     assert(
-      `${productId} ${userType} grand total includes both charges once`,
-      normal.grandTotal === Math.round(normal.productTotal + normal.processorTotal + 10000 + 12000)
+      `${productId} ${userType} grand total is product + controller + installation`,
+      normal.grandTotal === Math.round(normal.productTotal + normal.processorTotal + 12000)
     );
   }
   const backToLowCost = calculateCentralizedPricing(
@@ -132,15 +144,13 @@ for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
     config,
     entered
   );
-  assert(`${productId} switching to low cost ignores the stored structure price`, backToLowCost.structureTotal === 0 && backToLowCost.installationTotal === 12000);
+  assert(`${productId} switching to low cost still ignores structure`, backToLowCost.structureTotal === 0 && backToLowCost.installationTotal === 12000);
   const restored = calculateCentralizedPricing(gridProduct, grid, 'TB40', 'End User', config, entered);
   assert(
-    `${productId} switching back to normal pricing restores structure`,
-    restored.structureTotal === 10000 &&
+    `${productId} switching back to normal pricing still omits structure`,
+    restored.structureTotal === 0 &&
     restored.installationTotal === 12000 &&
-    restored.grandTotal === Math.round(restored.productTotal + restored.processorTotal + 22000) &&
-    restored.grandTotal - backToLowCost.grandTotal ===
-      Math.round(restored.productTotal + restored.processorTotal) - Math.round(backToLowCost.productTotal + backToLowCost.processorTotal) + 10000
+    restored.grandTotal === Math.round(restored.productTotal + restored.processorTotal + 12000)
   );
 
   const html = generateConfigurationHtml(
@@ -202,17 +212,16 @@ for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
     }
   );
   assert(
-    `${productId} normal PDF shows structure and installation`,
-    normalHtml.includes('STRUCTURE AND INSTALLATION') &&
-    normalHtml.includes('STRUCTURE COST') &&
-    normalHtml.includes('INSTALLATION COST') &&
-    normalHtml.includes('10,000') &&
+    `${productId} normal PDF shows installation and hides structure`,
+    normalHtml.includes('INSTALLATION PRICE') &&
     normalHtml.includes('12,000') &&
-    normalHtml.includes('22,000.00')
+    !normalHtml.includes('STRUCTURE AND INSTALLATION') &&
+    !normalHtml.includes('STRUCTURE COST') &&
+    !normalHtml.includes('STRUCTURE + INSTALLATION')
   );
   const normalGrand = Number((normalHtml.match(/GRAND TOTAL[\s\S]{0,400}?₹([0-9,]+\.\d{2})/) || [])[1]?.replace(/,/g, ''));
-  assert(`${productId} normal PDF grand total includes both charges once`, normalGrand === normalQuote.grandTotal);
-  assert(`${productId} normal PDF keeps GST extra`, normalHtml.includes('GST Extra') && normalHtml.includes('Product + Processor + Structure + Installation'));
+  assert(`${productId} normal PDF grand total includes installation once`, normalGrand === normalQuote.grandTotal);
+  assert(`${productId} normal PDF keeps GST extra`, normalHtml.includes('GST Extra') && normalHtml.includes('Product + Processor + Installation'));
 }
 const astraLowCost = products.find(item => item.id === 'bellatrix-indoor-smd-p1.8');
 if (!astraLowCost) throw new Error('Missing Astra Core-I P1.8');
