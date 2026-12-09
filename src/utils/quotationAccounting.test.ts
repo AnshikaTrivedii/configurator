@@ -6,7 +6,7 @@ import { buildQuotationAccounting, getQuotationDisplayTotal, persistedLinesForPd
 import { billableAreaSqFt, cabinetCountForTarget, formatDimensionInput, formatDimensionLabel, parseDimensionInput } from './displayMeasurements';
 import { buildMultiProductQuotationBodyHtml } from './multiProductQuotationHtml';
 import { calculateQuantity as calculatePdfQuantity } from './pdfPriceCalculator';
-import { SHORT_LED_WARRANTY, STANDARD_LED_WARRANTY, warrantyForProduct } from './productSeries';
+import { SHORT_LED_WARRANTY, STANDARD_LED_WARRANTY, warrantyAfterProductChange, warrantyForProduct } from './productSeries';
 import { generateConfigurationHtml } from './docxGenerator';
 
 let passed = 0;
@@ -247,9 +247,11 @@ for (const productId of [
   assert(
     `${productId} uses the 12/13 month warranty`,
     warrantyForProduct(undefined, warrantyProduct) === SHORT_LED_WARRANTY
-      && warrantyForProduct(STANDARD_LED_WARRANTY, warrantyProduct) === SHORT_LED_WARRANTY
+      && warrantyAfterProductChange(STANDARD_LED_WARRANTY, null, warrantyProduct) === SHORT_LED_WARRANTY
   );
 }
+const sigma = products.find(item => item.id === 'bellatrix-indoor-cob-p1.25');
+if (!sigma) throw new Error('Missing Sigma Core P1.25');
 assert(
   'other products keep the 24/25 month warranty',
   warrantyForProduct(undefined, products.find(item => item.id === 'bellatrix-indoor-cob-p0.9')) === STANDARD_LED_WARRANTY
@@ -257,6 +259,60 @@ assert(
 assert(
   'an edited warranty is left unchanged',
   warrantyForProduct('Custom warranty text', products.find(item => item.id === 'bellatrix-indoor-smd-p1.8')) === 'Custom warranty text'
+);
+assert(
+  'typing the 12 month warranty onto a 24 month product is kept',
+  warrantyForProduct(SHORT_LED_WARRANTY, sigma) === SHORT_LED_WARRANTY
+);
+const sigmaGrid = {
+  columns: 1,
+  rows: 1,
+  totalWidth: sigma.cabinetDimensions.width,
+  totalHeight: sigma.cabinetDimensions.height
+};
+const sigmaConfig = {
+  width: sigma.cabinetDimensions.width,
+  height: sigma.cabinetDimensions.height,
+  unit: 'mm' as const
+};
+const editedWarranty = 'LED Display: 36 months from the date of installation.';
+const sigmaHtml = generateConfigurationHtml(
+  sigmaConfig,
+  sigma,
+  sigmaGrid,
+  'TB40',
+  undefined,
+  {
+    fullName: 'A',
+    email: 'a@b.c',
+    phoneNumber: '1',
+    userType: 'End User',
+    warranty: editedWarranty
+  },
+  null,
+  'Q-SIGMA'
+);
+assert('quotation prints the edited warranty', sigmaHtml.includes(editedWarranty) && !sigmaHtml.includes('24 months from the date of installation or 25 months'));
+const shortOnSigmaHtml = generateConfigurationHtml(
+  sigmaConfig,
+  sigma,
+  sigmaGrid,
+  'TB40',
+  undefined,
+  {
+    fullName: 'A',
+    email: 'a@b.c',
+    phoneNumber: '1',
+    userType: 'End User',
+    warranty: SHORT_LED_WARRANTY
+  },
+  null,
+  'Q-SIGMA-SHORT'
+);
+assert(
+  'quotation keeps a 12 month warranty entered for Sigma',
+  shortOnSigmaHtml.includes('LED Display: 12 months from the date of installation or 13 months')
+    && !shortOnSigmaHtml.includes('LED Display: 24 months from the date of installation or 25 months')
 );
 assert('an intentionally smaller target changes the grid', cabinetCountForTarget(1010, 337.5) === 2);
 assert('billable area uses the precise grid', billableAreaSqFt(1800, 1012.5) === 19.62);

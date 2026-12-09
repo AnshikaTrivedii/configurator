@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, User, Mail, Phone, CheckCircle, ChevronDown, FileText, MapPin, Plus, Trash2 } from 'lucide-react';
 import { Product } from '../types';
-import { allowsManualInstallationPrice, allowsManualStructurePrice, isCrystalSeries, omitsStructureAndInstallation, warrantyForProduct, defaultWarrantyForProduct } from '../utils/productSeries';
+import { allowsManualInstallationPrice, allowsManualStructurePrice, isCrystalSeries, omitsStructureAndInstallation, warrantyAfterProductChange, defaultWarrantyForProduct } from '../utils/productSeries';
 import { productHasCompetitivePrice, PROPOSED_COMPETITIVE_PRICE_LABEL } from '../utils/userTypes';
 import {
   QuotationAddon,
@@ -82,6 +82,7 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
   const DEFAULT_VALIDITY = '• Offer shall remain valid for period of 30 days from the date of quotation made.\n• The current offer is based on USD=INR 88. Any increase in exchange rate beyond 1% at the time of placement of order will lead to increase in INR price';
   const DEFAULT_PAYMENT_TERMS = '50% Advance at the time of placing order, 40% Before Shipment, 10% At the time of installation';
   const defaultWarranty = defaultWarrantyForProduct(selectedProduct);
+  const warrantyProductRef = useRef(selectedProduct);
 
   const getDefaultUserType = (): 'End User' | 'Reseller' | 'SI/Channel Partner' | 'Low Cost Model Price' => {
     if (initialData?.userType) {
@@ -120,7 +121,9 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
       ...data,
       validity: (data.validity?.trim() || '') || DEFAULT_VALIDITY,
       paymentTerms: (data.paymentTerms?.trim() || '') || DEFAULT_PAYMENT_TERMS,
-      warranty: warrantyForProduct(data.warranty, selectedProduct)
+      warranty: (data.warranty && data.warranty.trim())
+        ? data.warranty
+        : defaultWarranty
     };
   };
 
@@ -170,6 +173,7 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
     if (!isOpen) return;
     if (initialData) {
       setFormData(mergeInitialDataWithDefaults(initialData));
+      warrantyProductRef.current = selectedProduct;
       setAddonRows(
         (initialData.customAddons || []).map((addon) => ({
           description: addon.description,
@@ -185,8 +189,9 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
       ...prev,
       validity: prev.validity?.trim() ? prev.validity : DEFAULT_VALIDITY,
       paymentTerms: prev.paymentTerms?.trim() ? prev.paymentTerms : DEFAULT_PAYMENT_TERMS,
-      warranty: warrantyForProduct(prev.warranty, selectedProduct)
+      warranty: warrantyAfterProductChange(prev.warranty, warrantyProductRef.current, selectedProduct)
     }));
+    warrantyProductRef.current = selectedProduct;
     // Sync when the modal opens (not on every initialData identity change)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -197,8 +202,9 @@ export const UserInfoForm: React.FC<UserInfoFormProps> = ({
     setFormData(prev => ({
       ...prev,
       userType: initialData.userType,
-      warranty: warrantyForProduct(prev.warranty, selectedProduct)
+      warranty: warrantyAfterProductChange(prev.warranty, warrantyProductRef.current, selectedProduct)
     }));
+    warrantyProductRef.current = selectedProduct;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingProductContext?.productId]);
 
