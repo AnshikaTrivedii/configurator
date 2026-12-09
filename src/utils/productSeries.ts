@@ -88,14 +88,35 @@ export function defaultWarrantyForProduct(
   return usesShortLedWarranty(product) ? SHORT_LED_WARRANTY : STANDARD_LED_WARRANTY;
 }
 
-/** Keep a salesperson's edited warranty. Swap only the catalog default when the product changes. */
+function normalizeWarrantyText(value: string | undefined): string {
+  return (value || '').replace(/\r\n/g, '\n').trim();
+}
+
+/**
+ * Warranty printed on a quotation.
+ * Any text the salesperson saved is kept, including the other catalog wording.
+ * The product default is used only when the field is empty.
+ */
 export function warrantyForProduct(
   current: string | undefined,
   product: { id?: string; name?: string } | null | undefined
 ): string {
-  const trimmed = (current || '').trim();
-  const next = defaultWarrantyForProduct(product);
-  if (!trimmed || trimmed === STANDARD_LED_WARRANTY || trimmed === SHORT_LED_WARRANTY) return next;
+  if (!normalizeWarrantyText(current)) return defaultWarrantyForProduct(product);
+  return current || defaultWarrantyForProduct(product);
+}
+
+/**
+ * When the product changes, replace only an untouched catalog default.
+ * A warranty the salesperson actually changed stays as they wrote it.
+ */
+export function warrantyAfterProductChange(
+  current: string | undefined,
+  previousProduct: { id?: string; name?: string } | null | undefined,
+  nextProduct: { id?: string; name?: string } | null | undefined
+): string {
+  const next = defaultWarrantyForProduct(nextProduct);
+  const trimmed = normalizeWarrantyText(current);
+  if (!trimmed || trimmed === normalizeWarrantyText(defaultWarrantyForProduct(previousProduct))) return next;
   return current || next;
 }
 
