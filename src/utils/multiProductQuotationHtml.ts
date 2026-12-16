@@ -18,8 +18,6 @@ import {
 /** How many product boxes appear on each quotation page. */
 export const PRODUCTS_PER_QUOTATION_PAGE = 2;
 
-const GST_RATE = '18%';
-
 const formatIndianNumber = (x: number): string => {
   const n = Math.round(Number(x) || 0);
   return n.toLocaleString('en-IN');
@@ -158,7 +156,6 @@ const buildProductBox = (item: PdfQuotationLineItem, index: number): string => {
       ${row(`${areaLabel(item)}:`, areaValue(item))}
       ${row('Quantity (Units):', String(orderQty))}
       ${!item.isDigitalStandee ? row('Subtotal:', `₹${formatIndianNumber(subtotal)}`) : ''}
-      ${row('GST', GST_RATE)}
       ${row('Product Total:', `₹${formatTotalWithDecimals(productTotal)}`)}
 
       ${showController ? `
@@ -219,7 +216,7 @@ const buildSummaryAndGrandTotal = (allItems: PdfQuotationLineItem[], customAddon
 
     <div class="quotation-section multi-grand-total-section quotation-grand-total" style="background:rgba(51,51,51,0.95); color:white; padding:5px 8px; border-radius:3px; margin:2px 0 0 40px; text-align:center; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.1); width:calc(100% - 40px); box-sizing:border-box;">
       <h2 style="margin:0 0 1px 0; font-size:13px; font-weight:bold; line-height:1.1;">GRAND TOTAL</h2>
-      <p style="margin:0; font-size:15px; font-weight:bold; line-height:1.1;">₹${formatTotalWithDecimals(grandTotal)} (GST Extra)</p>
+      <p style="margin:0; font-size:15px; font-weight:bold; line-height:1.1;">₹${formatTotalWithDecimals(grandTotal)} (18% GST EXTRA)</p>
       <p style="margin:1px 0 0 0; font-size:8px; opacity:0.9; line-height:1.1;">${addonsTotal ? `(Sum of ${allItems.length} product totals and add-ons)` : `(Sum of ${allItems.length} product totals)`}</p>
     </div>`;
 };

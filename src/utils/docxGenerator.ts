@@ -878,8 +878,6 @@ export const generateConfigurationHtml = (
   const formatTotalWithDecimals = (x: number): string =>
     x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  const GST_RATE = '18%';
-
   // Jumbo PDF skips control section B; structure/installation is the second section → label as B not C.
   const structureInstallationSectionTitle = isCrystalSeriesProduct || manualInstallationOnly
     ? (isJumboSeries ? 'B. INSTALLATION PRICE' : 'C. INSTALLATION PRICE')
@@ -1229,10 +1227,6 @@ export const generateConfigurationHtml = (
                                 <span class="quotation-label">Subtotal:</span>
                                 <span class="quotation-value" style="font-weight: 700;">₹${formatIndianNumber(subtotal)}</span>
                             </div>` : ''}
-                            <div class="quotation-row">
-                                <span class="quotation-label">GST</span>
-                                <span class="quotation-value" style="color: #333; font-weight: 700;">${GST_RATE}</span>
-                            </div>
                             <div class="quotation-total-row" style="margin-top: auto;">
                                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 4px 2px; border-bottom: none;">
                                     <span style="font-weight: 700; color: #333; font-size: 12px; text-align: left;">TOTAL:</span>
@@ -1288,10 +1282,6 @@ export const generateConfigurationHtml = (
                                     <span class="quotation-label" style="font-size: 10px;">Unit Price:</span>
                                     <span class="quotation-value" style="font-size: 10px; font-weight: 700;">₹${formatIndianNumber(controllerUnitPrice)}</span>
                             </div>
-                                <div class="quotation-row" style="padding: 3px 2px; min-height: 14px;">
-                                    <span class="quotation-label" style="font-size: 10px;">GST</span>
-                                    <span class="quotation-value" style="font-size: 10px; color: #333; font-weight: 700;">${GST_RATE}</span>
-                            </div>
                             </div>
                             <div class="quotation-total-row" style="padding: 5px 6px; margin-top: auto; min-height: 35px;">
                                 <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 3px 2px; border-bottom: none;">
@@ -1327,10 +1317,6 @@ export const generateConfigurationHtml = (
       : "₹" + formatIndianNumber(totalInstallation)
     }</span>
                             </div>
-                            <div class="quotation-row">
-                                <span class="quotation-label">GST</span>
-                                <span class="quotation-value" style="color: #333; font-weight: 700;">${GST_RATE}</span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -1364,10 +1350,6 @@ export const generateConfigurationHtml = (
       : "₹" + formatIndianNumber(totalInstallation)
     }</span>
                             </div>
-                            <div class="quotation-row">
-                                <span class="quotation-label">GST</span>
-                                <span class="quotation-value" style="color: #333; font-weight: 700;">${GST_RATE}</span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -1397,10 +1379,6 @@ export const generateConfigurationHtml = (
       : "₹" + formatIndianNumber(totalStructure)
     }</span>
                             </div>
-                            <div class="quotation-row">
-                                <span class="quotation-label">GST</span>
-                                <span class="quotation-value" style="color: #333; font-weight: 700;">${GST_RATE}</span>
-                            </div>
                         </div>
                     </div>
                     <div class="quotation-card" style="display: flex; flex-direction: column;">
@@ -1416,10 +1394,6 @@ export const generateConfigurationHtml = (
       ? "In Client Scope"
       : "₹" + formatIndianNumber(totalInstallation)
     }</span>
-                            </div>
-                            <div class="quotation-row">
-                                <span class="quotation-label">GST</span>
-                                <span class="quotation-value" style="color: #333; font-weight: 700;">${GST_RATE}</span>
                             </div>
                         </div>
                     </div>
@@ -1464,7 +1438,7 @@ export const generateConfigurationHtml = (
             <!-- Fixed: Reduced width and added left margin to prevent QR code overlap -->
             <div class="quotation-section quotation-grand-total" style="background: rgba(51, 51, 51, 0.95); color: white; padding: 5px 8px; border-radius: 3px; margin: 3px 0 0 40px; text-align: center; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); width: calc(100% - 40px); min-height: auto; box-sizing: border-box;">
                 <h2 style="margin: 0 0 2px 0; font-size: 13px; font-weight: bold; line-height: 1.1;">GRAND TOTAL</h2>
-                <p style="margin: 0; font-size: 16px; font-weight: bold; line-height: 1.1;">₹${formatTotalWithDecimals(grandTotal)} (GST Extra)</p>
+                <p style="margin: 0; font-size: 16px; font-weight: bold; line-height: 1.1;">₹${formatTotalWithDecimals(grandTotal)} (18% GST EXTRA)</p>
                 ${(isDigitalStandee || isFixed)
   ? `<p style="margin: 2px 0 0 0; font-size: 9px; opacity: 0.9; line-height: 1.1;">(A = Product)</p>`
   : !isJumboSeries
