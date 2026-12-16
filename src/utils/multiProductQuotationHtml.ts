@@ -216,7 +216,7 @@ const buildSummaryAndGrandTotal = (allItems: PdfQuotationLineItem[], customAddon
 
     <div class="quotation-section multi-grand-total-section quotation-grand-total" style="background:rgba(51,51,51,0.95); color:white; padding:5px 8px; border-radius:3px; margin:2px 0 0 40px; text-align:center; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.1); width:calc(100% - 40px); box-sizing:border-box;">
       <h2 style="margin:0 0 1px 0; font-size:13px; font-weight:bold; line-height:1.1;">GRAND TOTAL</h2>
-      <p style="margin:0; font-size:15px; font-weight:bold; line-height:1.1;">₹${formatTotalWithDecimals(grandTotal)} (18% GST EXTRA)</p>
+      <p style="margin:0; font-size:15px; font-weight:bold; line-height:1.1;">₹${formatTotalWithDecimals(grandTotal)} (GST 18% EXTRA)</p>
       <p style="margin:1px 0 0 0; font-size:8px; opacity:0.9; line-height:1.1;">${addonsTotal ? `(Sum of ${allItems.length} product totals and add-ons)` : `(Sum of ${allItems.length} product totals)`}</p>
     </div>`;
 };

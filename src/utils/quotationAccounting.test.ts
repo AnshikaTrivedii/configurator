@@ -184,7 +184,7 @@ for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
   );
   const pdfGrand = Number((html.match(/GRAND TOTAL[\s\S]{0,400}?₹([0-9,]+\.\d{2})/) || [])[1]?.replace(/,/g, ''));
   assert(`${productId} PDF grand total includes installation once and drops structure`, pdfGrand === lowCost.grandTotal);
-  assert(`${productId} PDF grand total says 18% GST EXTRA`, html.includes('(18% GST EXTRA)') && !html.includes('(GST Extra)'));
+  assert(`${productId} PDF grand total says GST 18% EXTRA`, html.includes('(GST 18% EXTRA)') && !html.includes('(GST Extra)'));
   assert(`${productId} PDF pricing sections omit GST rows`, !html.includes('quotation-label">GST') && !html.includes('quotation-label" style="font-size: 10px;">GST'));
 
   const normalQuote = calculateCentralizedPricing(gridProduct, grid, 'TB40', 'endUser', config, entered);
@@ -222,7 +222,7 @@ for (const productId of ['orion-module-grid-p18', 'orion-module-grid-p25']) {
   );
   const normalGrand = Number((normalHtml.match(/GRAND TOTAL[\s\S]{0,400}?₹([0-9,]+\.\d{2})/) || [])[1]?.replace(/,/g, ''));
   assert(`${productId} normal PDF grand total includes installation once`, normalGrand === normalQuote.grandTotal);
-  assert(`${productId} normal PDF says 18% GST EXTRA`, normalHtml.includes('(18% GST EXTRA)') && !normalHtml.includes('(GST Extra)') && normalHtml.includes('Product + Processor + Installation'));
+  assert(`${productId} normal PDF says GST 18% EXTRA`, normalHtml.includes('(GST 18% EXTRA)') && !normalHtml.includes('(GST Extra)') && normalHtml.includes('Product + Processor + Installation'));
   assert(`${productId} normal PDF pricing sections omit GST rows`, !normalHtml.includes('quotation-label">GST') && !normalHtml.includes('quotation-label" style="font-size: 10px;">GST'));
 }
 const astraLowCost = products.find(item => item.id === 'bellatrix-indoor-smd-p1.8');
@@ -285,8 +285,8 @@ assert(
 );
 const edgeGrand = Number((edgeHtml.match(/GRAND TOTAL[\s\S]{0,400}?₹([0-9,]+\.\d{2})/) || [])[1]?.replace(/,/g, ''));
 assert(
-  'Sigma Edge PDF grand total is unchanged and marked 18% GST EXTRA',
-  edgeGrand === edgeQuote.grandTotal && edgeHtml.includes('(18% GST EXTRA)') && !edgeHtml.includes('(GST Extra)')
+  'Sigma Edge PDF grand total is unchanged and marked GST 18% EXTRA',
+  edgeGrand === edgeQuote.grandTotal && edgeHtml.includes('(GST 18% EXTRA)') && !edgeHtml.includes('(GST Extra)')
 );
 
 for (const productId of [
@@ -445,7 +445,7 @@ const html = buildMultiProductQuotationBodyHtml([
 ], addons);
 assert('PDF summary displays the same fractional grand total', html.includes('₹312.50'));
 assert('PDF summary displays fractional add-ons without rounding them up', html.includes('₹12.50'));
-assert('multi-product PDF omits the pricing GST row and labels GST on the grand total', html.includes('(18% GST EXTRA)') && !html.includes('>GST<'));
+assert('multi-product PDF omits the pricing GST row and labels GST on the grand total', html.includes('(GST 18% EXTRA)') && !html.includes('>GST<'));
 const fractionalHtml = buildMultiProductQuotationBodyHtml([
   { productName: 'First', pricing: { grandTotal: 100.4 } },
   { productName: 'Second', pricing: { grandTotal: 200.4 } }
